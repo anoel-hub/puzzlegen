@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Puzzle HTML5 - Amélioré</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        .controls-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .control-group {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+
+        .control-group h3 {
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .language-selector {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .language-btn {
+            padding: 8px 16px;
+            background-color: #e9ecef;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .language-btn:hover {
+            background-color: #dee2e6;
+            transform: translateY(-2px);
+        }
+
+        .language-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .difficulty-selector {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .difficulty-btn {
+            padding: 8px 16px;
+            background-color: #e9ecef;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            flex: 1;
+            min-width: 60px;
+        }
+
+        .difficulty-btn:hover {
+            background-color: #dee2e6;
+            transform: translateY(-2px);
+        }
+
+        .difficulty-btn.active {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border-color: #28a745;
+        }
+
+        .timer-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .timer-icon {
+            font-size: 1.2em;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            color: #6c757d;
+            text-transform: uppercase;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #17a2b8 0%, #00bcd4 100%);
+        }
+
+        .puzzle-area {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .puzzle-board {
+            border: 3px solid #667eea;
+            position: relative;
+            background: linear-gradient(45deg, #f8f9fa 25%, transparent 25%, transparent 75%, #f8f9fa 75%, #f8f9fa),
+                        linear-gradient(45deg, #f8f9fa 25%, transparent 25%, transparent 75%, #f8f9fa 75%, #f8f9fa);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .piece-container {
+            border: 3px solid #764ba2;
+            position: relative;
+            background-color: #f8f9fa;
+            padding: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border-radius: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-content: flex-start;
+            max-height: 850px;
+            overflow-y: auto;
+        }
+
+        .puzzle-piece {
+            position: absolute;
+            cursor: grab;
+            transition: all 0.3s;
+            border: 2px solid rgba(255,255,255,0.5);
+            border-radius: 4px;
+            background-size: cover !important;
+        }
+
+        .puzzle-piece:hover {
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.8);
+            transform: scale(1.05);
+            z-index: 10;
+        }
+
+        .puzzle-piece:active {
+            cursor: grabbing;
+        }
+
+        .puzzle-piece.correct {
+            border: 3px solid #28a745;
+            box-shadow: 0 0 15px rgba(40, 167, 69, 0.6);
+        }
+
+        .puzzle-slot {
+            position: absolute;
+            border: 2px dashed rgba(102, 126, 234, 0.3);
+            box-sizing: border-box;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .win-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: white;
+            padding: 40px 60px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            text-align: center;
+            z-index: 1000;
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .win-message.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .win-message h2 {
+            color: #28a745;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .win-message p {
+            font-size: 1.2em;
+            color: #6c757d;
+            margin-bottom: 10px;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            z-index: 999;
+        }
+
+        .overlay.show {
+            display: block;
+        }
+
+        .preview-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            z-index: 1001;
+            display: none;
+        }
+
+        .preview-modal.show {
+            display: block;
+        }
+
+        .preview-modal img {
+            max-width: 90vw;
+            max-height: 80vh;
+            border-radius: 10px;
+        }
+
+        .close-preview {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-upload {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px dashed #667eea;
+            text-align: center;
+        }
+
+        .image-upload input {
+            display: none;
+        }
+
+        .upload-label {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .upload-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            transition: width 0.3s;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .game-container {
+                padding: 15px;
+            }
+
+            .controls-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .puzzle-area {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            button {
+                min-width: 100px;
+                padding: 10px 16px;
+                font-size: 0.9em;
+            }
+        }
+
+        .best-time {
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        @keyframes celebration {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+
+        .celebrate {
+            animation: celebration 0.5s ease-in-out 3;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 id="title">🧩 Puzzle HTML5 Amélioré</h1>
+        <p class="subtitle" id="subtitle">Résolvez le puzzle en déplaçant les pièces</p>
+    </div>
+
+    <div class="game-container">
+        <div class="image-upload">
+            <label for="image-input" class="upload-label" id="upload-label">
+                📁 Charger une image personnalisée
+            </label>
+            <input type="file" id="image-input" accept="image/*">
+            <p style="margin-top: 10px; color: #6c757d; font-size: 0.9em;" id="upload-info">
+                Ou utilisez l'image par défaut
+            </p>
+        </div>
+
+        <div class="controls-panel">
+            <div class="control-group">
+                <h3 id="lang-title">🌍 Langue</h3>
+                <div class="language-selector">
+                    <button class="language-btn active" data-lang="fr">Français</button>
+                    <button class="language-btn" data-lang="nl">Nederlands</button>
+                    <button class="language-btn" data-lang="en">English</button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3 id="diff-title">🎯 Difficulté</h3>
+                <div class="difficulty-selector">
+                    <button class="difficulty-btn" data-difficulty="easy">Facile</button>
+                    <button class="difficulty-btn active" data-difficulty="medium">Moyen</button>
+                    <button class="difficulty-btn" data-difficulty="hard">Difficile</button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3 id="time-title">⏱️ Temps</h3>
+                <div class="timer-display">
+                    <span id="minutes">00</span>:<span id="seconds">00</span>
+                </div>
+                <div id="best-time-display"></div>
+            </div>
+
+            <div class="control-group">
+                <h3 id="stats-title">📊 Statistiques</h3>
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="moves-count">0</div>
+                        <div class="stat-label" id="moves-label">Mouvements</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="correct-count">0</div>
+                        <div class="stat-label" id="correct-label">Correctes</div>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button id="shuffle" class="btn-warning">🔀 <span id="shuffle-text">Mélanger</span></button>
+            <button id="reset" class="btn-success">🔄 <span id="reset-text">Réinitialiser</span></button>
+            <button id="show-preview" class="btn-info">👁️ <span id="preview-text">Voir l'image</span></button>
+            <button id="hint-btn" class="btn-info">💡 <span id="hint-text">Indice</span></button>
+        </div>
+
+        <div class="puzzle-area">
+            <div class="puzzle-board" id="puzzle-board">
+                <!-- Les emplacements du puzzle seront créés par JavaScript -->
+            </div>
+            <div class="piece-container" id="piece-container">
+                <!-- Les pièces du puzzle seront créées par JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+
+    <div class="preview-modal" id="preview-modal">
+        <button class="close-preview" id="close-preview">×</button>
+        <img id="preview-image" src="" alt="Preview">
+    </div>
+
+    <div class="win-message" id="win-message">
+        <h2 id="congrats-title">🎉 Félicitations !</h2>
+        <p id="congrats-text">Vous avez terminé le puzzle !</p>
+        <p id="time-taken"></p>
+        <p id="moves-taken"></p>
+        <div id="new-record"></div>
+        <button onclick="location.reload()" style="margin-top: 20px;">🔄 Nouveau jeu</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Traductions
+            const translations = {
+                fr: {
+                    title: '🧩 Puzzle HTML5 Amélioré',
+                    subtitle: 'Résolvez le puzzle en déplaçant les pièces',
+                    uploadLabel: '📁 Charger une image personnalisée',
+                    uploadInfo: 'Ou utilisez l\'image par défaut',
+                    langTitle: '🌍 Langue',
+                    diffTitle: '🎯 Difficulté',
+                    timeTitle: '⏱️ Temps',
+                    statsTitle: '📊 Statistiques',
+                    movesLabel: 'Mouvements',
+                    correctLabel: 'Correctes',
+                    shuffle: 'Mélanger',
+                    reset: 'Réinitialiser',
+                    preview: 'Voir l\'image',
+                    hint: 'Indice',
+                    easy: 'Facile',
+                    medium: 'Moyen',
+                    hard: 'Difficile',
+                    congratsTitle: '🎉 Félicitations !',
+                    congratsText: 'Vous avez terminé le puzzle !',
+                    timeTaken: 'Temps: ',
+                    movesTaken: 'Mouvements: ',
+                    newRecord: '🏆 Nouveau record !',
+                    bestTime: 'Meilleur temps: '
+                },
+                nl: {
+                    title: '🧩 Verbeterde HTML5 Puzzel',
+                    subtitle: 'Los de puzzel op door stukken te verplaatsen',
+                    uploadLabel: '📁 Laad een aangepaste afbeelding',
+                    uploadInfo: 'Of gebruik de standaardafbeelding',
+                    langTitle: '🌍 Taal',
+                    diffTitle: '🎯 Moeilijkheid',
+                    timeTitle: '⏱️ Tijd',
+                    statsTitle: '📊 Statistieken',
+                    movesLabel: 'Bewegingen',
+                    correctLabel: 'Correct',
+                    shuffle: 'Schudden',
+                    reset: 'Resetten',
+                    preview: 'Toon afbeelding',
+                    hint: 'Hint',
+                    easy: 'Gemakkelijk',
+                    medium: 'Gemiddeld',
+                    hard: 'Moeilijk',
+                    congratsTitle: '🎉 Gefeliciteerd!',
+                    congratsText: 'Je hebt de puzzel voltooid!',
+                    timeTaken: 'Tijd: ',
+                    movesTaken: 'Bewegingen: ',
+                    newRecord: '🏆 Nieuw record!',
+                    bestTime: 'Beste tijd: '
+                },
+                en: {
+                    title: '🧩 Enhanced HTML5 Puzzle',
+                    subtitle: 'Solve the puzzle by moving the pieces',
+                    uploadLabel: '📁 Load custom image',
+                    uploadInfo: 'Or use the default image',
+                    langTitle: '🌍 Language',
+                    diffTitle: '🎯 Difficulty',
+                    timeTitle: '⏱️ Time',
+                    statsTitle: '📊 Statistics',
+                    movesLabel: 'Moves',
+                    correctLabel: 'Correct',
+                    shuffle: 'Shuffle',
+                    reset: 'Reset',
+                    preview: 'Show image',
+                    hint: 'Hint',
+                    easy: 'Easy',
+                    medium: 'Medium',
+                    hard: 'Hard',
+                    congratsTitle: '🎉 Congratulations!',
+                    congratsText: 'You completed the puzzle!',
+                    timeTaken: 'Time: ',
+                    movesTaken: 'Moves: ',
+                    newRecord: '🏆 New record!',
+                    bestTime: 'Best time: '
+                }
+            };
+
+            // État du jeu
+            let currentLanguage = 'fr';
+            let currentDifficulty = 'medium';
+            let currentImage = null;
+            let timerInterval = null;
+            let seconds = 0;
+            let minutes = 0;
+            let movesCount = 0;
+            let correctPieces = 0;
+            let totalPieces = 9;
+            let gameStarted = false;
+
+            // Configuration des difficultés
+            const difficulties = {
+                easy: { rows: 2, cols: 2, boardWidth: 400, boardHeight: 400 },
+                medium: { rows: 3, cols: 3, boardWidth: 577, boardHeight: 800 },
+                hard: { rows: 4, cols: 4, boardWidth: 600, boardHeight: 600 }
+            };
+
+            // Éléments du DOM
+            const elements = {
+                title: document.getElementById('title'),
+                subtitle: document.getElementById('subtitle'),
+                uploadLabel: document.querySelector('.upload-label'),
+                uploadInfo: document.querySelector('.image-upload p'),
+                langTitle: document.getElementById('lang-title'),
+                diffTitle: document.getElementById('diff-title'),
+                timeTitle: document.getElementById('time-title'),
+                statsTitle: document.getElementById('stats-title'),
+                movesLabel: document.getElementById('moves-label'),
+                correctLabel: document.getElementById('correct-label'),
+                shuffleBtn: document.getElementById('shuffle'),
+                shuffleText: document.getElementById('shuffle-text'),
+                resetBtn: document.getElementById('reset'),
+                resetText: document.getElementById('reset-text'),
+                previewBtn: document.getElementById('show-preview'),
+                previewText: document.getElementById('preview-text'),
+                hintBtn: document.getElementById('hint-btn'),
+                hintText: document.getElementById('hint-text'),
+                winMessage: document.getElementById('win-message'),
+                congratsTitle: document.getElementById('congrats-title'),
+                congratsText: document.getElementById('congrats-text'),
+                minutesDisplay: document.getElementById('minutes'),
+                secondsDisplay: document.getElementById('seconds'),
+                movesDisplay: document.getElementById('moves-count'),
+                correctDisplay: document.getElementById('correct-count'),
+                progressFill: document.getElementById('progress-fill'),
+                puzzleBoard: document.getElementById('puzzle-board'),
+                pieceContainer: document.getElementById('piece-container'),
+                overlay: document.getElementById('overlay'),
+                previewModal: document.getElementById('preview-modal'),
+                previewImage: document.getElementById('preview-image'),
+                closePreview: document.getElementById('close-preview'),
+                imageInput: document.getElementById('image-input'),
+                bestTimeDisplay: document.getElementById('best-time-display'),
+                timeTaken: document.getElementById('time-taken'),
+                movesTaken: document.getElementById('moves-taken'),
+                newRecord: document.getElementById('new-record')
+            };
+
+            // Gestion des langues
+            document.querySelectorAll('.language-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.language-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentLanguage = this.dataset.lang;
+                    updateLanguage();
+                });
+            });
+
+            function updateLanguage() {
+                const t = translations[currentLanguage];
+                elements.title.textContent = t.title;
+                elements.subtitle.textContent = t.subtitle;
+                elements.uploadLabel.innerHTML = t.uploadLabel;
+                elements.uploadInfo.textContent = t.uploadInfo;
+                elements.langTitle.textContent = t.langTitle;
+                elements.diffTitle.textContent = t.diffTitle;
+                elements.timeTitle.textContent = t.timeTitle;
+                elements.statsTitle.textContent = t.statsTitle;
+                elements.movesLabel.textContent = t.movesLabel;
+                elements.correctLabel.textContent = t.correctLabel;
+                elements.shuffleText.textContent = t.shuffle;
+                elements.resetText.textContent = t.reset;
+                elements.previewText.textContent = t.preview;
+                elements.hintText.textContent = t.hint;
+                elements.congratsTitle.textContent = t.congratsTitle;
+                elements.congratsText.textContent = t.congratsText;
+
+                // Update difficulty buttons
+                const diffBtns = document.querySelectorAll('.difficulty-btn');
+                diffBtns[0].textContent = t.easy;
+                diffBtns[1].textContent = t.medium;
+                diffBtns[2].textContent = t.hard;
+
+                updateBestTime();
+            }
+
+            // Gestion de la difficulté
+            document.querySelectorAll('.difficulty-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.difficulty-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentDifficulty = this.dataset.difficulty;
+                    resetGame();
+                });
+            });
+
+            // Gestion du chargement d'image
+            elements.imageInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        currentImage = event.target.result;
+                        resetGame();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Timer
+            function startTimer() {
+                if (timerInterval) clearInterval(timerInterval);
+                seconds = 0;
+                minutes = 0;
+                gameStarted = true;
+                timerInterval = setInterval(function() {
+                    seconds++;
+                    if (seconds >= 60) {
+                        seconds = 0;
+                        minutes++;
+                    }
+                    elements.secondsDisplay.textContent = seconds.toString().padStart(2, '0');
+                    elements.minutesDisplay.textContent = minutes.toString().padStart(2, '0');
+                }, 1000);
+            }
+
+            function stopTimer() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+            }
+
+            // Gestion du meilleur temps
+            function getBestTimeKey() {
+                return `bestTime_${currentDifficulty}`;
+            }
+
+            function saveBestTime(timeInSeconds) {
+                const key = getBestTimeKey();
+                const currentBest = localStorage.getItem(key);
+                if (!currentBest || timeInSeconds < parseInt(currentBest)) {
+                    localStorage.setItem(key, timeInSeconds);
+                    return true;
+                }
+                return false;
+            }
+
+            function getBestTime() {
+                const key = getBestTimeKey();
+                return localStorage.getItem(key);
+            }
+
+            function updateBestTime() {
+                const bestTime = getBestTime();
+                const t = translations[currentLanguage];
+                if (bestTime) {
+                    const mins = Math.floor(bestTime / 60);
+                    const secs = bestTime % 60;
+                    elements.bestTimeDisplay.innerHTML = `
+                        <div class="best-time">
+                            ${t.bestTime}${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}
+                        </div>
+                    `;
+                } else {
+                    elements.bestTimeDisplay.innerHTML = '';
+                }
+            }
+
+            // Création du puzzle
+            function createPuzzle() {
+                const config = difficulties[currentDifficulty];
+                totalPieces = config.rows * config.cols;
+                const pieceWidth = config.boardWidth / config.cols;
+                const pieceHeight = config.boardHeight / config.rows;
+
+                elements.puzzleBoard.style.width = config.boardWidth + 'px';
+                elements.puzzleBoard.style.height = config.boardHeight + 'px';
+                elements.pieceContainer.style.width = config.boardWidth + 'px';
+                elements.pieceContainer.style.minHeight = config.boardHeight + 'px';
+
+                elements.puzzleBoard.innerHTML = '';
+                elements.pieceContainer.innerHTML = '';
+
+                // Utiliser l'image chargée ou créer une image par défaut
+                const imageUrl = currentImage || createDefaultImage(config.boardWidth, config.boardHeight);
+                elements.previewImage.src = imageUrl;
+
+                const pieces = [];
+
+                // Créer les emplacements et les pièces
+                for (let row = 0; row < config.rows; row++) {
+                    for (let col = 0; col < config.cols; col++) {
+                        const slotIndex = row * config.cols + col;
+
+                        // Créer l'emplacement
+                        const slot = document.createElement('div');
+                        slot.className = 'puzzle-slot';
+                        slot.style.width = pieceWidth + 'px';
+                        slot.style.height = pieceHeight + 'px';
+                        slot.style.left = (col * pieceWidth) + 'px';
+                        slot.style.top = (row * pieceHeight) + 'px';
+                        slot.dataset.correctIndex = slotIndex;
+                        elements.puzzleBoard.appendChild(slot);
+
+                        // Créer la pièce
+                        const piece = document.createElement('div');
+                        piece.className = 'puzzle-piece';
+                        piece.style.width = pieceWidth + 'px';
+                        piece.style.height = pieceHeight + 'px';
+                        piece.style.backgroundImage = `url(${imageUrl})`;
+                        piece.style.backgroundPosition = `-${col * pieceWidth}px -${row * pieceHeight}px`;
+                        piece.style.backgroundSize = `${config.boardWidth}px ${config.boardHeight}px`;
+                        piece.dataset.correctIndex = slotIndex;
+                        piece.draggable = true;
+
+                        pieces.push({ piece, correctIndex: slotIndex });
+                    }
+                }
+
+                // Mélanger les pièces
+                shufflePieces(pieces);
+
+                // Ajouter les événements drag & drop
+                setupDragAndDrop();
+
+                // Mettre à jour les statistiques
+                updateStats();
+            }
+
+            function createDefaultImage(width, height) {
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+
+                // Créer un gradient coloré
+                const gradient = ctx.createLinearGradient(0, 0, width, height);
+                gradient.addColorStop(0, '#667eea');
+                gradient.addColorStop(0.5, '#764ba2');
+                gradient.addColorStop(1, '#f093fb');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, width, height);
+
+                // Ajouter un motif
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+                for (let i = 0; i < 20; i++) {
+                    const x = Math.random() * width;
+                    const y = Math.random() * height;
+                    const radius = Math.random() * 50 + 20;
+                    ctx.beginPath();
+                    ctx.arc(x, y, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Ajouter du texte
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.font = 'bold 60px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🧩 PUZZLE', width / 2, height / 2);
+
+                return canvas.toDataURL();
+            }
+
+            function shufflePieces(pieces) {
+                // Mélanger l'array
+                for (let i = pieces.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [pieces[i], pieces[j]] = [pieces[j], pieces[i]];
+                }
+
+                // Placer les pièces dans le conteneur
+                pieces.forEach(({ piece }) => {
+                    elements.pieceContainer.appendChild(piece);
+                });
+            }
+
+            function setupDragAndDrop() {
+                const pieces = document.querySelectorAll('.puzzle-piece');
+
+                pieces.forEach(piece => {
+                    piece.addEventListener('dragstart', function(e) {
+                        if (!gameStarted) startTimer();
+                        e.dataTransfer.effectAllowed = 'move';
+                        e.dataTransfer.setData('text/html', this.dataset.correctIndex);
+                        this.style.opacity = '0.4';
+                    });
+
+                    piece.addEventListener('dragend', function() {
+                        this.style.opacity = '1';
+                    });
+                });
+
+                const slots = document.querySelectorAll('.puzzle-slot');
+
+                slots.forEach(slot => {
+                    slot.addEventListener('dragover', function(e) {
+                        e.preventDefault();
+                        this.style.background = 'rgba(102, 126, 234, 0.2)';
+                    });
+
+                    slot.addEventListener('dragleave', function() {
+                        this.style.background = '';
+                    });
+
+                    slot.addEventListener('drop', function(e) {
+                        e.preventDefault();
+                        this.style.background = '';
+
+                        const pieceIndex = e.dataTransfer.getData('text/html');
+                        const piece = document.querySelector(`.puzzle-piece[data-correct-index="${pieceIndex}"]`);
+
+                        if (piece) {
+                            movesCount++;
+                            elements.movesDisplay.textContent = movesCount;
+
+                            // Vérifier si un autre pièce est déjà dans cet emplacement
+                            const existingPiece = this.querySelector('.puzzle-piece');
+                            if (existingPiece) {
+                                elements.pieceContainer.appendChild(existingPiece);
+                                existingPiece.classList.remove('correct');
+                                existingPiece.style.position = 'relative';
+                                existingPiece.style.left = 'auto';
+                                existingPiece.style.top = 'auto';
+                            }
+
+                            // Placer la nouvelle pièce
+                            this.appendChild(piece);
+                            piece.style.position = 'absolute';
+                            piece.style.left = '0';
+                            piece.style.top = '0';
+
+                            // Vérifier si c'est correct
+                            if (piece.dataset.correctIndex === this.dataset.correctIndex) {
+                                piece.classList.add('correct');
+                            } else {
+                                piece.classList.remove('correct');
+                            }
+
+                            updateStats();
+                            checkWin();
+                        }
+                    });
+                });
+
+                // Permettre de remettre les pièces dans le conteneur
+                elements.pieceContainer.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                });
+
+                elements.pieceContainer.addEventListener('drop', function(e) {
+                    e.preventDefault();
+
+                    const pieceIndex = e.dataTransfer.getData('text/html');
+                    const piece = document.querySelector(`.puzzle-piece[data-correct-index="${pieceIndex}"]`);
+
+                    if (piece && piece.parentElement !== this) {
+                        movesCount++;
+                        elements.movesDisplay.textContent = movesCount;
+
+                        this.appendChild(piece);
+                        piece.classList.remove('correct');
+                        piece.style.position = 'relative';
+                        piece.style.left = 'auto';
+                        piece.style.top = 'auto';
+
+                        updateStats();
+                    }
+                });
+            }
+
+            function updateStats() {
+                correctPieces = document.querySelectorAll('.puzzle-piece.correct').length;
+                elements.correctDisplay.textContent = correctPieces;
+
+                const progress = (correctPieces / totalPieces) * 100;
+                elements.progressFill.style.width = progress + '%';
+            }
+
+            function checkWin() {
+                if (correctPieces === totalPieces) {
+                    stopTimer();
+                    const totalTime = minutes * 60 + seconds;
+                    const isNewRecord = saveBestTime(totalTime);
+
+                    const t = translations[currentLanguage];
+                    elements.timeTaken.textContent = `${t.timeTaken}${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                    elements.movesTaken.textContent = `${t.movesTaken}${movesCount}`;
+                    elements.newRecord.innerHTML = isNewRecord ? `<div class="best-time">${t.newRecord}</div>` : '';
+
+                    elements.overlay.classList.add('show');
+                    elements.winMessage.classList.add('show');
+                    elements.winMessage.classList.add('celebrate');
+
+                    updateBestTime();
+                }
+            }
+
+            function resetGame() {
+                stopTimer();
+                gameStarted = false;
+                movesCount = 0;
+                correctPieces = 0;
+                seconds = 0;
+                minutes = 0;
+                elements.secondsDisplay.textContent = '00';
+                elements.minutesDisplay.textContent = '00';
+                elements.movesDisplay.textContent = '0';
+                elements.correctDisplay.textContent = '0';
+                elements.progressFill.style.width = '0%';
+                elements.overlay.classList.remove('show');
+                elements.winMessage.classList.remove('show');
+                elements.winMessage.classList.remove('celebrate');
+                createPuzzle();
+                updateBestTime();
+            }
+
+            // Boutons d'action
+            elements.shuffleBtn.addEventListener('click', function() {
+                const pieces = Array.from(document.querySelectorAll('.puzzle-piece'));
+                const piecesData = pieces.map(piece => ({
+                    piece,
+                    correctIndex: piece.dataset.correctIndex
+                }));
+
+                elements.pieceContainer.innerHTML = '';
+                shufflePieces(piecesData);
+                setupDragAndDrop();
+                updateStats();
+            });
+
+            elements.resetBtn.addEventListener('click', resetGame);
+
+            elements.previewBtn.addEventListener('click', function() {
+                elements.overlay.classList.add('show');
+                elements.previewModal.classList.add('show');
+            });
+
+            elements.closePreview.addEventListener('click', function() {
+                elements.overlay.classList.remove('show');
+                elements.previewModal.classList.remove('show');
+            });
+
+            elements.overlay.addEventListener('click', function() {
+                elements.overlay.classList.remove('show');
+                elements.previewModal.classList.remove('show');
+                elements.winMessage.classList.remove('show');
+                elements.winMessage.classList.remove('celebrate');
+            });
+
+            elements.hintBtn.addEventListener('click', function() {
+                // Trouver une pièce incorrecte et la montrer brièvement à sa place correcte
+                const incorrectPieces = Array.from(document.querySelectorAll('.puzzle-piece:not(.correct)'));
+                if (incorrectPieces.length > 0) {
+                    const randomPiece = incorrectPieces[Math.floor(Math.random() * incorrectPieces.length)];
+                    const correctSlot = document.querySelector(`.puzzle-slot[data-correct-index="${randomPiece.dataset.correctIndex}"]`);
+
+                    if (correctSlot) {
+                        // Créer un indicateur visuel
+                        correctSlot.style.background = 'rgba(40, 167, 69, 0.3)';
+                        randomPiece.style.boxShadow = '0 0 30px rgba(40, 167, 69, 1)';
+                        randomPiece.style.transform = 'scale(1.1)';
+
+                        setTimeout(() => {
+                            correctSlot.style.background = '';
+                            randomPiece.style.boxShadow = '';
+                            randomPiece.style.transform = '';
+                        }, 1500);
+                    }
+                }
+            });
+
+            // Initialisation
+            updateLanguage();
+            createPuzzle();
+            updateBestTime();
+        });
+    </script>
+</body>
+</html>
